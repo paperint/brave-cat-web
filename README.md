@@ -4,7 +4,7 @@ A full-stack game management platform built with **Next.js 14**, featuring a mul
 
 ## Live Demo
 
-**Website:** [https://bc-demo.vercel.app](https://bc-demo.vercel.app)
+**Website:** [https://brave-cat-web.vercel.app/](https://brave-cat-web.vercel.app/)
 
 ### Admin Panel Access
 
@@ -19,23 +19,24 @@ Navigate to `/admin` or `/login` to access the admin dashboard.
 
 ## Tech Stack
 
-| Category           | Technologies                                                  |
-| ------------------ | ------------------------------------------------------------- |
-| **Framework**      | Next.js 14, React 18, TypeScript                              |
-| **Database**       | MongoDB, Prisma ORM                                           |
-| **Authentication** | NextAuth.js, Google OAuth, JWT, Bcrypt                        |
-| **UI**             | Tailwind CSS, Radix UI, shadcn/ui, Framer Motion              |
-| **Charts**         | ECharts                                                       |
-| **Forms**          | React Hook Form, Zod                                          |
-| **Cloud**          | AWS S3 (ad file storage), Vercel (deployment)                 |
-| **Analytics**      | Google Analytics, ContentsSquare                               |
-| **i18n**           | next-intl                                                     |
+| Category           | Technologies                                     |
+| ------------------ | ------------------------------------------------ |
+| **Framework**      | Next.js 14, React 18, TypeScript                 |
+| **Database**       | MongoDB, Prisma ORM                              |
+| **Authentication** | NextAuth.js, Google OAuth, JWT, Bcrypt           |
+| **UI**             | Tailwind CSS, Radix UI, shadcn/ui, Framer Motion |
+| **Charts**         | ECharts                                          |
+| **Forms**          | React Hook Form, Zod                             |
+| **Cloud**          | AWS S3 (ad file storage), Vercel (deployment)    |
+| **Analytics**      | Google Analytics, ContentsSquare                 |
+| **i18n**           | next-intl                                        |
 
 ---
 
 ## Features
 
 ### Game System
+
 - Multi-platform game variants (Brave Cat & LazyyCat)
 - Player progression with 10 expertise levels
 - 21 weapons with upgrade system
@@ -44,27 +45,32 @@ Navigate to `/admin` or `/login` to access the admin dashboard.
 - Guest and registered user support
 
 ### Admin Dashboard
+
 - **User Analytics** - Total users, device breakdown, engagement metrics, calendar heatmap
 - **Revenue Analytics** - Purchase transactions, code redemptions, daily/weekly/monthly trends
 - **Ad Analytics** - View/skip/finish tracking, device breakdown, campaign performance
 - **Game Analytics** - World/stage progression, player statistics
 
 ### Ad Campaign Management
+
 - Create, schedule, and manage ad campaigns with start/end dates
 - Upload ad files to AWS S3
 - Track views, skips, finishes, and closes per device
 
 ### Code Reward System
+
 - Generate and distribute redeemable reward codes
 - Track redemption and expiration
 - Condition-based reward configurations
 
 ### In-App Purchases
+
 - Weapon packs, Gold packs, and Special packs
 - Purchase transaction logging and inquiry
 - Device-based purchase tracking
 
 ### Authentication & Security
+
 - Guest users (UUID-based, no credentials required)
 - Google OAuth via NextAuth.js
 - Admin accounts with bcrypt password hashing
@@ -166,12 +172,12 @@ AWS_BUCKET_NAME=<your-bucket-name>
 
 ### Available Scripts
 
-| Command         | Description                                  |
-| --------------- | -------------------------------------------- |
-| `npm run dev`   | Start development server                     |
+| Command         | Description                                     |
+| --------------- | ----------------------------------------------- |
+| `npm run dev`   | Start development server                        |
 | `npm run build` | Generate Prisma client and build for production |
-| `npm start`     | Start production server                      |
-| `npm run lint`  | Run ESLint                                   |
+| `npm start`     | Start production server                         |
+| `npm run lint`  | Run ESLint                                      |
 
 ---
 
@@ -179,15 +185,15 @@ AWS_BUCKET_NAME=<your-bucket-name>
 
 The API is versioned (`v1.0.0` and `v2.0.0`) and organized by domain:
 
-| Endpoint Group     | Description                              |
-| ------------------ | ---------------------------------------- |
-| `/api/auth`        | NextAuth authentication                  |
-| `/api/v1.0.0/users`| User management (guest, Google, admin)   |
-| `/api/v1.0.0/game` | Game operations (start, end, leaderboard, weapons, purchases) |
-| `/api/v1.0.0/ads`  | Ad campaign CRUD and file management     |
-| `/api/v1.0.0/code-rewards` | Code reward creation and redemption |
-| `/api/v1.0.0/dashboard`    | Analytics endpoints (users, revenue, ads) |
-| `/api/v1.0.0/purchase`     | Purchase transactions                |
+| Endpoint Group             | Description                                                   |
+| -------------------------- | ------------------------------------------------------------- |
+| `/api/auth`                | NextAuth authentication                                       |
+| `/api/v1.0.0/users`        | User management (guest, Google, admin)                        |
+| `/api/v1.0.0/game`         | Game operations (start, end, leaderboard, weapons, purchases) |
+| `/api/v1.0.0/ads`          | Ad campaign CRUD and file management                          |
+| `/api/v1.0.0/code-rewards` | Code reward creation and redemption                           |
+| `/api/v1.0.0/dashboard`    | Analytics endpoints (users, revenue, ads)                     |
+| `/api/v1.0.0/purchase`     | Purchase transactions                                         |
 
 ---
 
