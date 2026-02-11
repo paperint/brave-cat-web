@@ -1,0 +1,15 @@
+services:
+  app-frontend:
+    # image: 957417870248.dkr.ecr.ap-southeast-1.amazonaws.com/${DOCKER_IMAGE}
+    image: '905418190769.dkr.ecr.ap-southeast-1.amazonaws.com/ditto-head8-game:v1.3.1'
+    container_name: app-frontend
+    restart: always
+    environment:
+      - TZ=Asia/Bangkok
+    ports:
+      - '80:3000'
+    networks:
+      - internal-net
+networks:
+  internal-net:
+    driver: bridge

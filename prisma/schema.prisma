@@ -1,0 +1,330 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String   @db.ObjectId
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?  @db.String
+  access_token      String?  @db.String
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?  @db.String
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model User {
+  id                   String                 @id @default(auto()) @map("_id") @db.ObjectId
+  name                 String
+  email                String                 @unique
+  deviceId             String?
+  emailVerified        DateTime?
+  image                String?
+  status               String                 @default("ACTIVE")
+  device               String                 @default("Web")
+  devices              Device[]
+  accounts             Account[]
+  sessions             Session[]
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  codeRewards          CodeReward[]
+  playerData           PlayerData[]
+  playerWeapon         PlayerWeapon[]
+  playerWorld          PlayerWorld[]
+  gameTransactions     GameTransactions[]
+  purchaseTransactions PurchaseTransactions[]
+}
+
+model Device {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  deviceId  String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  User      User?    @relation(fields: [userId], references: [id])
+  userId    String?  @db.ObjectId
+}
+
+model VerificationToken {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Session {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  sessionToken String   @unique
+  userId       String   @db.ObjectId
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AdminUser {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String   @unique
+  password  String
+  role      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GuestUser {
+  id               String             @id @default(auto()) @map("_id") @db.ObjectId
+  name             String             @unique
+  uuid             String             @unique
+  device           String
+  deviceId         String?
+  status           String             @default("ACTIVE")
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  playerData       PlayerData[]
+  playerWeapon     PlayerWeapon[]
+  playerWorld      PlayerWorld[]
+  gameTransactions GameTransactions[]
+  codeRewards      CodeReward[]
+  Leaderboard      Leaderboard[]
+}
+
+model PlayerData {
+  id               String             @id @default(auto()) @map("_id") @db.ObjectId
+  device           String
+  level            Int                @default(1)
+  exp              Int                @default(0)
+  gold             Int                @default(0)
+  star             Int                @default(0)
+  kill             Int                @default(0)
+  purchase         Boolean            @default(false)
+  specialPack      Boolean            @default(false)
+  currentWorld     Int                @default(1)
+  currentStage     Int                @default(1)
+  user             User?              @relation(fields: [userId], references: [id])
+  userId           String?            @db.ObjectId
+  guestUser        GuestUser?         @relation(fields: [guestUserId], references: [id])
+  guestUserId      String?            @db.ObjectId
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  gameTransactions GameTransactions[]
+}
+
+model PlayerWeapon {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  level       Int        @default(1)
+  exp         Int        @default(0)
+  gold        Int        @default(0)
+  user        User?      @relation(fields: [userId], references: [id])
+  userId      String?    @db.ObjectId
+  guestUser   GuestUser? @relation(fields: [guestUserId], references: [id])
+  guestUserId String?    @db.ObjectId
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model PlayerStage {
+  id            String      @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  passed        Boolean     @default(false)
+  star_01       Boolean     @default(false)
+  star_02       Boolean     @default(false)
+  star_03       Boolean     @default(false)
+  playerWorld   PlayerWorld @relation(fields: [playerWorldId], references: [id])
+  playerWorldId String      @db.ObjectId
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  // PlayerWorld PlayerWorld[]
+}
+
+model PlayerWorld {
+  id               String             @id @default(auto()) @map("_id") @db.ObjectId
+  name             String
+  stages           PlayerStage[]
+  user             User?              @relation(fields: [userId], references: [id])
+  userId           String?            @db.ObjectId
+  guestUser        GuestUser?         @relation(fields: [guestUserId], references: [id])
+  guestUserId      String?            @db.ObjectId
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  gameTransactions GameTransactions[]
+}
+
+model CodeReward {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  code        String     @unique
+  expiredAt   DateTime
+  usedBy      User?      @relation(fields: [usedById], references: [id])
+  usedById    String?    @db.ObjectId
+  createdBy   GuestUser? @relation(fields: [createdById], references: [id])
+  createdById String?    @db.ObjectId
+  email       String?
+  device      String?
+  usedAt      DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  rewards     Reward[]
+}
+
+model Reward {
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  description  String
+  amount       Int         @default(0)
+  rewards      CodeReward? @relation(fields: [codeRewardId], references: [id])
+  codeRewardId String?     @db.ObjectId
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model ConditionReward {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String   @unique
+  description String
+  point       Int      @default(0)
+  startAt     DateTime @default(now())
+  expiredAt   DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Ads {
+  id              String            @id @default(auto()) @map("_id") @db.ObjectId
+  url             String
+  name            String            @unique
+  description     String
+  time            Int               @default(0)
+  link            String
+  owner           String
+  startAt         DateTime          @default(now())
+  expiredAt       DateTime          @default(now())
+  views           Int               @default(0)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  AdsTransactions AdsTransactions[]
+}
+
+model GameTransactions {
+  id            String       @id @default(auto()) @map("_id") @db.ObjectId
+  status        String       @default("PLAYING")
+  time          Int          @default(0)
+  device        String       @default("Web")
+  user          User?        @relation(fields: [userId], references: [id])
+  userId        String?      @db.ObjectId
+  guestUser     GuestUser?   @relation(fields: [guestUserId], references: [id])
+  guestUserId   String?      @db.ObjectId
+  playerWorld   PlayerWorld? @relation(fields: [playerWorldId], references: [id])
+  playerWorldId String?      @db.ObjectId
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  playerData    PlayerData?  @relation(fields: [playerDataId], references: [id])
+  playerDataId  String?      @db.ObjectId
+}
+
+model PurchaseTransactions {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String
+  packId      String
+  device      String
+  user        User?    @relation(fields: [userId], references: [id])
+  userId      String?  @db.ObjectId
+  email       String?
+  packName    String
+  price       Float
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AdsTransactions {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  skip      Boolean?
+  end       Boolean?
+  time      Int      @default(0)
+  device    String
+  ad        Ads?     @relation(fields: [adId], references: [id])
+  adId      String?  @db.ObjectId
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model M_PlayerExpertise {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  level     Int      @unique
+  exp       Int
+  gold      Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model M_WeaponExpertise {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  level     Int      @unique
+  exp       Int
+  gold      Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model M_Weapon {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String   @unique
+  star      Int
+  gold      Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model M_Pack {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  type      String
+  packId    String   @unique
+  packName  String
+  gold      Int
+  required  String?
+  price     Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Leaderboard {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  displayName String?
+  point       Int        @default(0)
+  guestUser   GuestUser? @relation(fields: [guestUserId], references: [id])
+  guestUserId String?    @db.ObjectId
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model SystemConfig {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String   @unique @default("Brave Cat")
+  version   String   @default("0.0.1")
+  running   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

@@ -1,0 +1,10 @@
+Dockerfile
+.dockerignore
+npm-debug.log
+README.md
+.git
+.github
+.husky
+.node_modules
+**/node_modules
+node_modules
